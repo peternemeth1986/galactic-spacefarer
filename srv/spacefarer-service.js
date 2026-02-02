@@ -2,6 +2,23 @@ const cds = require('@sap/cds');
 
 module.exports = cds.service.impl(async function () {
 
+    this.before('READ', 'Spacefarers', async (req) => {
+        const user = req.user;
+
+        // Users from one planet cannot see spacefarers from other planets. Admin sees all.
+        if (user.attr.originPlanet) {
+            const userPlanet = user.attr.originPlanet;
+            console.log(`Access Control: User from ${userPlanet} - filtering results`);
+            req.query.where({ originPlanet: userPlanet });
+        } else if (!user.is('admin')) {
+            console.log(`Access Denied: User has no planet attribute`);
+            req.query.where({ originPlanet: 'NONE' });
+        } else {
+            console.log(`Admin access: Full data visibility`);
+        }
+    });
+
+
     this.before(['CREATE', 'UPDATE'], 'Spacefarers', async (req) => {
         const spacefarer = req.data;
 
