@@ -34,18 +34,14 @@ module.exports = cds.service.impl(async function () {
             }
         }
 
-        switch (spacefarer.wormholeNavigationSkill && spacefarer.stardustCollection) {
-            case (spacefarer.wormholeNavigationSkill >= 8 && spacefarer.stardustCollection >= 5000):
-                spacefarer.status = 'Legendary';
-                break;
-            case (spacefarer.wormholeNavigationSkill >= 6 && spacefarer.stardustCollection >= 3000):
-                spacefarer.status = 'Elite';
-                break;
-            case (spacefarer.wormholeNavigationSkill >= 3 && spacefarer.stardustCollection >= 1000):
-                spacefarer.status = 'Member';
-                break;
-            default:
-                spacefarer.status = 'Candidate';
+        if (spacefarer.wormholeNavigationSkill >= 8 && spacefarer.stardustCollection >= 5000) {
+            spacefarer.status = 'Legendary';
+        } else if (spacefarer.wormholeNavigationSkill >= 6 && spacefarer.stardustCollection >= 3000) {
+            spacefarer.status = 'Elite';
+        } else if (spacefarer.wormholeNavigationSkill >= 3 && spacefarer.stardustCollection >= 1000) {
+            spacefarer.status = 'Member';
+        } else {
+            spacefarer.status = 'Candidate';
         }
 
         if (req.event === 'CREATE') {
