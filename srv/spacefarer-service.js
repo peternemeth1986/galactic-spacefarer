@@ -40,6 +40,26 @@ module.exports = cds.service.impl(async function () {
         }
     });
 
+    this.after('CREATE', 'Spacefarers', async (data, req) => {
+
+        console.log('\nCOSMIC NOTIFICATION EMAIL');
+        console.log(`
+Dear ${data.name},
+
+Welcome on board and congratulations on becoming a ${data.status} Spacefarer!
+
+Your Spacefarer Profile:
+- Origin Planet: ${data.originPlanet}
+- Stardust Collection: ${data.stardustCollection}
+- Wormhole Navigation Skill: ${data.wormholeNavigationSkill}
+- Spacesuit Color: ${data.spacesuitColor}
+
+
+Best regards,
+${req.user.id}`);
+
+    });
+
     this.after(['UPDATE'], 'Spacefarers', async (data, req) => {
         const { ID } = data;
         const current = await SELECT.one.from(Spacefarers).where({ ID });
