@@ -77,4 +77,18 @@ ${req.user.id}`);
             await UPDATE(Spacefarers).set({ status: newStatus }).where({ ID });
         }
     });
+
+    this.before('DELETE', 'Spacefarers', async (req) => {
+        const { ID } = req.data;
+        const spacefarer = await SELECT.one.from(Spacefarers).where({ ID });
+
+        if (!spacefarer) {
+            req.error(404, 'Spacefarer not found');
+        }
+        console.log(`Preparing to remove ${spacefarer.name}`);
+    });
+
+    this.after('DELETE', 'Spacefarers', async (data, req) => {
+        console.log(`User: ${req.user.id} deleted at ${new Date().toISOString()}`);
+    });
 });
