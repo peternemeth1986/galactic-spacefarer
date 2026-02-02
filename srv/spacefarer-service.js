@@ -2,7 +2,7 @@ const cds = require('@sap/cds');
 
 module.exports = cds.service.impl(async function () {
 
-    this.before(['CREATE'], 'Spacefarers', async (req) => {
+    this.before(['CREATE', 'UPDATE'], 'Spacefarers', async (req) => {
         const spacefarer = req.data;
 
         if (spacefarer.stardustCollection !== undefined && spacefarer.stardustCollection !== null) {
@@ -31,12 +31,30 @@ module.exports = cds.service.impl(async function () {
                 spacefarer.status = 'Candidate';
         }
 
-        // Auto-enhance: Give bonus stardust to skilled navigators
-        if (spacefarer.wormholeNavigationSkill >= 8) {
-            spacefarer.stardustCollection += 500;
-            console.log(`Bonus stardust awarded! New total: ${spacefarer.stardustCollection}`);
+        if (req.event === 'CREATE') {
+            // Auto-enhance: Give bonus stardust to skilled navigators
+            if (spacefarer.wormholeNavigationSkill >= 8) {
+                spacefarer.stardustCollection += 500;
+                console.log(`Bonus stardust awarded! New total: ${spacefarer.stardustCollection}`);
+            }
         }
-
     });
 
+    this.after(['UPDATE'], 'Spacefarers', async (data, req) => {
+        const { ID } = data;
+        const current = await SELECT.one.from(Spacefarers).where({ ID });
+
+        let newStatus = 'Candidate';
+        if (current.wormholeNavigationSkill >= 8 && current.stardustCollection >= 5000) {
+            newStatus = 'Legendary';
+        } else if (current.wormholeNavigationSkill >= 6 && current.stardustCollection >= 3000) {
+            newStatus = 'Elite';
+        } else if (current.wormholeNavigationSkill >= 3 && current.stardustCollection >= 1000) {
+            newStatus = 'Member';
+        }
+
+        if (current.status !== newStatus) {
+            await UPDATE(Spacefarers).set({ status: newStatus }).where({ ID });
+        }
+    });
 });
