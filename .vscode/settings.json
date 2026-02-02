@@ -1,0 +1,14 @@
+{
+    // uncomment entries once all libraries have been installed via 'npm install'
+    "eslint.validate": [
+        // "javascript",
+        // "typescript",
+        // "csv",
+        // "csv (semicolon)",
+        // "tab",
+        // "tsv"
+    ],
+    "[cds]": {
+        "editor.formatOnSave": false
+    }
+}
