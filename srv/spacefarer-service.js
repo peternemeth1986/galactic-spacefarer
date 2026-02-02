@@ -1,4 +1,5 @@
 const cds = require('@sap/cds');
+const { Spacefarers } = cds.entities;
 
 module.exports = cds.service.impl(async function () {
 
